@@ -4,8 +4,6 @@ pipeline {
     environment {
         REGISTRY = "localhost:5001"
         IMAGE_NAME = "vmk-app"
-        PYTHON_EXE = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
-        DOCKER_EXE = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -17,7 +15,7 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                bat "\"${PYTHON_EXE}\" app.py"
+                bat "C:\Users\STUDENT\AppData\Local\Programs\Python\Python313\python.exe"
             }
         }
 

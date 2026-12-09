@@ -1,54 +1,37 @@
+
 pipeline {
     agent any
 
     environment {
-        REGISTRY   = "localhost:5000"
-        IMAGE_NAME = "abh-app"
-        PYTHON     = "C:/Users/STUDENT/AppData/Local/Programs/Python/Python313/python.exe"
-        DOCKER     = "C:/Users/STUDENT/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe"
+        REGISTRY = "localhost:5001"
+        IMAGE_NAME = "ved-app"
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     }
 
     stages {
-        stage('1. Checkout Code') {
+        stage('1. Application Build & Test') {
             steps {
-                checkout scm
+                bat '"C:\\Python315\\python.exe" app.py'
             }
         }
 
-        stage('2. Application Build & Test') {
+        stage('2. Build & Tag Docker Image') {
             steps {
-                bat '''
-                    "%PYTHON%" --version
-                    "%PYTHON%" app.py
-                '''
+                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t localhost:5001/ved-app:%BUILD_NUMBER% -t localhost:5001/ved-app:latest .'
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('3. Push Image to Registry') {
             steps {
-                bat '''
-                    "%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .
-                '''
-            }
-        }
-
-        stage('4. Push Image to Registry') {
-            steps {
-                bat '''
-                    "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
-                    "%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest
-                '''
+                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push localhost:5001/ved-app:%BUILD_NUMBER%'
+                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push localhost:5001/ved-app:latest'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available in the registry."
-        }
-
-        failure {
-            echo "Pipeline failed. Please check the Console Output."
+            echo 'Pipeline succeeded!'
         }
     }
 }
